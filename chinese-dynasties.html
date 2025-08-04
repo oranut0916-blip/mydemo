@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国朝代变迁历史</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .timeline-line {
+            background: linear-gradient(to bottom, #f59e0b, #dc2626, #7c3aed);
+        }
+        
+        .dynasty-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .dynasty-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .active-dynasty {
+            border: 3px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .timeline-dot {
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-dot:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-orange-100 min-h-screen">
+    <!-- 页面标题 -->
+    <header class="text-center py-8 bg-gradient-to-r from-red-800 to-red-600 text-white">
+        <h1 class="text-4xl md:text-6xl font-bold mb-2">中国朝代变迁史</h1>
+        <p class="text-xl md:text-2xl opacity-90">五千年文明，朝代更迭</p>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- 说明文字 -->
+        <div class="text-center mb-8">
+            <p class="text-lg text-gray-700 max-w-3xl mx-auto">
+                点击下方朝代卡片或时间轴上的圆点，了解各个朝代的详细信息。鼠标悬停可预览朝代基本信息。
+            </p>
+        </div>
+
+        <!-- 朝代网格 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
+            <!-- 朝代卡片将由JavaScript动态生成 -->
+        </div>
+
+        <!-- 时间轴 -->
+        <div class="relative mb-12">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">历史时间轴</h2>
+            <div class="relative">
+                <div class="timeline-line absolute left-1/2 transform -translate-x-1/2 w-2 h-full rounded-full"></div>
+                <div id="timeline" class="space-y-8">
+                    <!-- 时间轴项目将由JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 朝代详情模态框 -->
+        <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 id="modal-title" class="text-3xl font-bold text-gray-800"></h2>
+                        <button id="close-modal" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    <div id="modal-content" class="space-y-4">
+                        <!-- 模态框内容将由JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 朝代数据
+        const dynasties = [
+            {
+                name: "夏朝",
+                period: "约前2070-前1600年",
+                duration: "约470年",
+                founder: "大禹",
+                capital: "阳城（今河南登封）",
+                description: "中国历史上第一个朝代，标志着中国从原始社会向奴隶社会的转变。",
+                achievements: ["建立世袭制", "创造夏历", "青铜器初现", "城市建设"],
+                color: "bg-yellow-500"
+            },
+            {
+                name: "商朝",
+                period: "约前1600-前1046年",
+                duration: "约554年",
+                founder: "商汤",
+                capital: "亳（今河南商丘）",
+                description: "中国历史上第二个朝代，以甲骨文和青铜器文化著称。",
+                achievements: ["甲骨文", "青铜器巅峰", "祭祀文化", "商业发展"],
+                color: "bg-orange-500"
+            },
+            {
+                name: "西周",
+                period: "前1046-前771年",
+                duration: "275年",
+                founder: "周武王",
+                capital: "镐京（今陕西西安）",
+                description: "实行分封制和宗法制，奠定了中国古代政治制度基础。",
+                achievements: ["分封制", "宗法制", "礼乐制度", "《周易》"],
+                color: "bg-red-500"
+            },
+            {
+                name: "东周",
+                period: "前770-前256年",
+                duration: "514年",
+                founder: "周平王",
+                capital: "洛邑（今河南洛阳）",
+                description: "分为春秋和战国两个时期，思想文化繁荣发展。",
+                achievements: ["春秋五霸", "战国七雄", "百家争鸣", "铁器普及"],
+                color: "bg-pink-500"
+            },
+            {
+                name: "秦朝",
+                period: "前221-前206年",
+                duration: "15年",
+                founder: "秦始皇",
+                capital: "咸阳（今陕西咸阳）",
+                description: "中国历史上第一个统一的中央集权国家。",
+                achievements: ["统一中国", "废分封行郡县", "统一文字货币", "修建万里长城"],
+                color: "bg-purple-500"
+            },
+            {
+                name: "西汉",
+                period: "前202-8年",
+                duration: "210年",
+                founder: "汉高祖刘邦",
+                capital: "长安（今陕西西安）",
+                description: "中国历史上第一个长期稳定的统一王朝。",
+                achievements: ["丝绸之路", "文景之治", "汉武盛世", "太学设立"],
+                color: "bg-indigo-500"
+            },
+            {
+                name: "新朝",
+                period: "8-23年",
+                duration: "15年",
+                founder: "王莽",
+                capital: "长安",
+                description: "王莽篡汉建立的短暂朝代，进行了大规模改革。",
+                achievements: ["王莽改制", "货币改革", "土地改革", "奴隶解放"],
+                color: "bg-blue-500"
+            },
+            {
+                name: "东汉",
+                period: "25-220年",
+                duration: "195年",
+                founder: "汉光武帝刘秀",
+                capital: "洛阳（今河南洛阳）",
+                description: "汉朝的延续，科技文化继续发展。",
+                achievements: ["造纸术", "地动仪", "医学发展", "佛教传入"],
+                color: "bg-green-500"
+            },
+            {
+                name: "三国",
+                period: "220-280年",
+                duration: "60年",
+                founder: "魏蜀吴三分",
+                capital: "洛阳/成都/建业",
+                description: "魏、蜀、吴三国鼎立，英雄辈出的时代。",
+                achievements: ["三国演义", "诸葛亮治蜀", "曹操统一北方", "孙吴水军"],
+                color: "bg-teal-500"
+            },
+            {
+                name: "西晋",
+                period: "266-316年",
+                duration: "50年",
+                founder: "晋武帝司马炎",
+                capital: "洛阳",
+                description: "短暂统一全国，后因八王之乱而衰落。",
+                achievements: ["统一三国", "太康之治", "文学发展", "佛教兴盛"],
+                color: "bg-cyan-500"
+            },
+            {
+                name: "东晋",
+                period: "317-420年",
+                duration: "103年",
+                founder: "晋元帝司马睿",
+                capital: "建康（今江苏南京）",
+                description: "南迁后的晋朝，与北方十六国并存。",
+                achievements: ["书法艺术", "东晋玄学", "淝水之战", "佛教发展"],
+                color: "bg-sky-500"
+            },
+            {
+                name: "南北朝",
+                period: "420-589年",
+                duration: "169年",
+                founder: "南朝四朝/北朝五朝",
+                capital: "建康/平城/洛阳等",
+                description: "南北分裂对峙，文化交流频繁。",
+                achievements: ["佛教造像", "文学诗歌", "科技发展", "民族融合"],
+                color: "bg-violet-500"
+            },
+            {
+                name: "隋朝",
+                period: "581-618年",
+                duration: "37年",
+                founder: "隋文帝杨坚",
+                capital: "大兴（今陕西西安）",
+                description: "重新统一中国，为唐朝盛世奠定基础。",
+                achievements: ["大运河", "科举制", "开皇之治", "统一南北"],
+                color: "bg-fuchsia-500"
+            },
+            {
+                name: "唐朝",
+                period: "618-907年",
+                duration: "289年",
+                founder: "唐高祖李渊",
+                capital: "长安",
+                description: "中国历史上最强盛的朝代之一，文化繁荣达到顶峰。",
+                achievements: ["贞观之治", "开元盛世", "丝绸之路", "诗歌黄金时代"],
+                color: "bg-rose-500"
+            },
+            {
+                name: "五代十国",
+                period: "907-960/979年",
+                duration: "53-72年",
+                founder: "多个政权",
+                capital: "各地",
+                description: "唐朝灭亡后的分裂割据时期。",
+                achievements: ["商业发展", "科技进步", "文化交流", "城市繁荣"],
+                color: "bg-amber-500"
+            },
+            {
+                name: "北宋",
+                period: "960-1127年",
+                duration: "167年",
+                founder: "宋太祖赵匡胤",
+                capital: "开封（今河南开封）",
+                description: "重文轻武，科技文化高度发达。",
+                achievements: ["活字印刷", "指南针", "火药", "理学兴起"],
+                color: "bg-yellow-600"
+            },
+            {
+                name: "南宋",
+                period: "1127-1279年",
+                duration: "152年",
+                founder: "宋高宗赵构",
+                capital: "临安（今浙江杭州）",
+                description: "偏安南方，经济文化继续发展。",
+                achievements: ["海上丝路", "商业繁荣", "宋词兴盛", "科技发明"],
+                color: "bg-orange-600"
+            },
+            {
+                name: "元朝",
+                period: "1271-1368年",
+                duration: "97年",
+                founder: "元世祖忽必烈",
+                capital: "大都（今北京）",
+                description: "蒙古族建立的朝代，疆域空前辽阔。",
+                achievements: ["四大发明传播", "元曲兴起", "多元文化", "海外贸易"],
+                color: "bg-red-600"
+            },
+            {
+                name: "明朝",
+                period: "1368-1644年",
+                duration: "276年",
+                founder: "明太祖朱元璋",
+                capital: "南京/北京",
+                description: "汉族复辟，实行高度中央集权。",
+                achievements: ["郑和下西洋", "《永乐大典》", "紫禁城", "小说兴盛"],
+                color: "bg-pink-600"
+            },
+            {
+                name: "清朝",
+                period: "1644-1912年",
+                duration: "268年",
+                founder: "清太祖努尔哈赤",
+                capital: "北京",
+                description: "中国历史上最后一个封建朝代，满族建立。",
+                achievements: ["康乾盛世", "《四库全书》", "疆域最大", "人口增长"],
+                color: "bg-purple-600"
+            }
+        ];
+
+        let currentDynasty = null;
+
+        // 初始化页面
+        function init() {
+            renderDynastyCards();
+            renderTimeline();
+            setupEventListeners();
+        }
+
+        // 渲染朝代卡片
+        function renderDynastyCards() {
+            const container = document.querySelector('.grid');
+            container.innerHTML = '';
+            
+            dynasties.forEach((dynasty, index) => {
+                const card = document.createElement('div');
+                card.className = `dynasty-card ${dynasty.color} text-white p-4 rounded-lg shadow-lg`;
+                card.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2">${dynasty.name}</h3>
+                    <p class="text-sm opacity-90">${dynasty.period}</p>
+                    <p class="text-xs opacity-75 mt-1">历时${dynasty.duration}</p>
+                `;
+                card.addEventListener('click', () => showDynastyDetail(index));
+                container.appendChild(card);
+            });
+        }
+
+        // 渲染时间轴
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+            
+            dynasties.forEach((dynasty, index) => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'relative flex items-center';
+                
+                const isLeft = index % 2 === 0;
+                timelineItem.innerHTML = `
+                    <div class="flex w-full ${isLeft ? 'flex-row' : 'flex-row-reverse'}">
+                        <div class="w-5/12 ${isLeft ? 'text-right pr-8' : 'text-left pl-8'}">
+                            <div class="bg-white p-4 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="showDynastyDetail(${index})">
+                                <h3 class="text-lg font-bold text-gray-800">${dynasty.name}</h3>
+                                <p class="text-sm text-gray-600">${dynasty.period}</p>
+                                <p class="text-xs text-gray-500 mt-1">${dynasty.description}</p>
+                            </div>
+                        </div>
+                        <div class="w-2/12 flex justify-center">
+                            <div class="timeline-dot w-6 h-6 ${dynasty.color} rounded-full border-4 border-white shadow-lg cursor-pointer z-10" onclick="showDynastyDetail(${index})"></div>
+                        </div>
+                        <div class="w-5/12"></div>
+                    </div>
+                `;
+                
+                timeline.appendChild(timelineItem);
+            });
+        }
+
+        // 显示朝代详情
+        function showDynastyDetail(index) {
+            currentDynasty = index;
+            const dynasty = dynasties[index];
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            
+            // 更新活跃状态
+            document.querySelectorAll('.dynasty-card').forEach((card, i) => {
+                if (i === index) {
+                    card.classList.add('active-dynasty');
+                } else {
+                    card.classList.remove('active-dynasty');
+                }
+            });
+            
+            title.textContent = dynasty.name;
+            content.innerHTML = `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">基本信息</h3>
+                        <div class="space-y-2 text-gray-700">
+                            <p><span class="font-semibold">时期：</span>${dynasty.period}</p>
+                            <p><span class="font-semibold">历时：</span>${dynasty.duration}</p>
+                            <p><span class="font-semibold">建立者：</span>${dynasty.founder}</p>
+                            <p><span class="font-semibold">都城：</span>${dynasty.capital}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">主要成就</h3>
+                        <ul class="space-y-1">
+                            ${dynasty.achievements.map(achievement => 
+                                `<li class="flex items-center text-gray-700">
+                                    <span class="w-2 h-2 ${dynasty.color} rounded-full mr-3"></span>
+                                    ${achievement}
+                                </li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800">朝代简介</h3>
+                    <p class="text-gray-700 leading-relaxed">${dynasty.description}</p>
+                </div>
+                <div class="mt-6 flex justify-between">
+                    <button onclick="navigateDynasty(-1)" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors ${index === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${index === 0 ? 'disabled' : ''}>
+                        ← 上一个朝代
+                    </button>
+                    <button onclick="navigateDynasty(1)" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors ${index === dynasties.length - 1 ? 'opacity-50 cursor-not-allowed' : ''}" ${index === dynasties.length - 1 ? 'disabled' : ''}>
+                        下一个朝代 →
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        // 导航到其他朝代
+        function navigateDynasty(direction) {
+            const newIndex = currentDynasty + direction;
+            if (newIndex >= 0 && newIndex < dynasties.length) {
+                showDynastyDetail(newIndex);
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            const modal = document.getElementById('modal');
+            const closeBtn = document.getElementById('close-modal');
+            
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                document.querySelectorAll('.dynasty-card').forEach(card => {
+                    card.classList.remove('active-dynasty');
+                });
+            });
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    document.querySelectorAll('.dynasty-card').forEach(card => {
+                        card.classList.remove('active-dynasty');
+                    });
+                }
+            });
+            
+            // 键盘导航
+            document.addEventListener('keydown', (e) => {
+                if (modal.classList.contains('hidden')) return;
+                
+                if (e.key === 'Escape') {
+                    modal.classList.add('hidden');
+                    document.querySelectorAll('.dynasty-card').forEach(card => {
+                        card.classList.remove('active-dynasty');
+                    });
+                } else if (e.key === 'ArrowLeft' && currentDynasty > 0) {
+                    navigateDynasty(-1);
+                } else if (e.key === 'ArrowRight' && currentDynasty < dynasties.length - 1) {
+                    navigateDynasty(1);
+                }
+            });
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
